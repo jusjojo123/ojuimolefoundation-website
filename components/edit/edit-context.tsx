@@ -3,9 +3,9 @@
 import { createContext, useContext, useState, type ReactNode } from "react"
 
 type EditContextValue = {
-  /** True only for signed-in admin/editor users. */
+  /** True only for signed-in administrators. */
   canEdit: boolean
-  role: "admin" | "editor" | null
+  role: "super_admin" | "admin" | "editor" | null
   /** Whether edit mode is currently active (toggled from the toolbar). */
   editMode: boolean
   setEditMode: (on: boolean) => void
@@ -28,7 +28,7 @@ export function EditProvider({
   children,
 }: {
   canEdit: boolean
-  role: "admin" | "editor" | null
+  role: "super_admin" | "admin" | "editor" | null
   children: ReactNode
 }) {
   const [editMode, setEditMode] = useState(false)

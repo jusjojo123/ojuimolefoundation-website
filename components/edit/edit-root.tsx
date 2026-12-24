@@ -5,16 +5,16 @@ import type { ReactNode } from "react"
 
 /**
  * Server wrapper for public pages. Detects whether the current visitor is a
- * signed-in admin/editor and, if so, enables the inline editing runtime plus
- * the floating toolbar. Public visitors get a plain, non-interactive tree.
+ * signed-in Administrator or Super Admin and, if so, enables the inline
+ * editing runtime plus the floating toolbar. Everyone else gets a plain,
+ * non-interactive tree.
  */
 export async function EditRoot({ children }: { children: ReactNode }) {
   const user = await getCurrentUser()
-  const canEdit = !!user
-  const role = user?.role ?? null
+  const canEdit = Boolean(user?.isAdmin)
 
   return (
-    <EditProvider canEdit={canEdit} role={role}>
+    <EditProvider canEdit={canEdit} role={user?.role ?? null}>
       {children}
       <EditToolbar />
     </EditProvider>

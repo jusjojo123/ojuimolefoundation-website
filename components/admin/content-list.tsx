@@ -7,14 +7,13 @@ import {
   deleteContent,
   setPublishStatus,
   toggleFeatured,
-  type ContentStatus,
 } from "@/app/actions/content"
 import { CONTENT_TYPE_LIST, contentTypeLabel } from "@/lib/content-config"
 import type { Content } from "@/lib/db/schema"
 
 type Props = {
   items: Content[]
-  role: "admin" | "editor"
+  role: string
   canPublish: boolean
   canDelete: boolean
   filters: { type: string; status: string; q: string }
@@ -41,7 +40,7 @@ export function ContentList({ items, role, canPublish, canDelete, filters }: Pro
     })
   }
 
-  function changeStatus(id: number, status: ContentStatus) {
+  function changeStatus(id: number, status: "draft" | "published" | "archived") {
     action(async () => {
       const res = await setPublishStatus(id, status)
       if (!res.ok) alert(res.error)
@@ -86,6 +85,7 @@ export function ContentList({ items, role, canPublish, canDelete, filters }: Pro
           <option value="all">All statuses</option>
           <option value="published">Published</option>
           <option value="draft">Drafts</option>
+          <option value="scheduled">Scheduled</option>
           <option value="archived">Archived</option>
         </select>
       </div>
@@ -115,9 +115,15 @@ export function ContentList({ items, role, canPublish, canDelete, filters }: Pro
                   )}
                 </div>
                 <p className="text-cream mt-1 truncate">{item.title}</p>
-                {item.category && (
-                  <p className="text-xs text-cream/40">{item.category}</p>
-                )}
+                <p className="text-xs text-cream/40 flex flex-wrap gap-x-2">
+                  {item.category && <span>{item.category}</span>}
+                  {item.status === "scheduled" && item.publishDate && (
+                    <span className="text-blue-300/70" suppressHydrationWarning>
+                      Goes live {new Date(item.publishDate).toLocaleString()}
+                    </span>
+                  )}
+                  {item.updatedByName && <span>Last edited by {item.updatedByName}</span>}
+                </p>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
@@ -127,16 +133,23 @@ export function ContentList({ items, role, canPublish, canDelete, filters }: Pro
                 >
                   Edit
                 </Link>
+                <Link
+                  href={`/preview/${item.id}`}
+                  target="_blank"
+                  className="text-sm text-cream/70 hover:text-gold transition-colors px-2"
+                >
+                  Preview
+                </Link>
                 {canPublish && item.status !== "published" && (
                   <button
                     onClick={() => changeStatus(item.id, "published")}
                     disabled={isPending}
                     className="text-sm text-gold hover:opacity-80 transition-opacity px-2 disabled:opacity-50"
                   >
-                    Publish
+                    {item.status === "scheduled" ? "Publish Now" : "Publish"}
                   </button>
                 )}
-                {canPublish && item.status === "published" && (
+                {(canPublish && item.status === "published") || item.status === "scheduled" ? (
                   <button
                     onClick={() => changeStatus(item.id, "draft")}
                     disabled={isPending}
@@ -144,7 +157,7 @@ export function ContentList({ items, role, canPublish, canDelete, filters }: Pro
                   >
                     Unpublish
                   </button>
-                )}
+                ) : null}
                 {canPublish && item.status !== "archived" && (
                   <button
                     onClick={() => changeStatus(item.id, "archived")}
@@ -199,6 +212,7 @@ function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     published: "text-green-400 bg-green-500/10",
     draft: "text-cream/50 bg-muted",
+    scheduled: "text-blue-300 bg-blue-500/10",
     archived: "text-amber-400/80 bg-amber-500/10",
   }
   const label = status.charAt(0).toUpperCase() + status.slice(1)

@@ -3,12 +3,23 @@ import { getFeaturedByType, getPublishedByTypes } from "@/lib/public-content"
 import { VideoPlayer } from "@/components/video-player"
 import { contentTypeLabel } from "@/lib/content-config"
 import type { Content } from "@/lib/db/schema"
+import { getSiteContentMap, resolve } from "@/lib/site-content"
+import { siteDefault } from "@/lib/site-content-registry"
 
 export async function Media() {
-  const [featured, articles] = await Promise.all([
+  const [featured, articles, c] = await Promise.all([
     getFeaturedByType("documentary"),
     getPublishedByTypes(["article", "news", "interview"], 6),
+    getSiteContentMap(),
   ])
+  const r = (key: string) => resolve(c, key, siteDefault(key))
+
+  const categories = [
+    { title: r("media.cat1.title"), desc: r("media.cat1.desc"), icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
+    { title: r("media.cat2.title"), desc: r("media.cat2.desc"), icon: "M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" },
+    { title: r("media.cat3.title"), desc: r("media.cat3.desc"), icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
+    { title: r("media.cat4.title"), desc: r("media.cat4.desc"), icon: "M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" },
+  ]
 
   return (
     <section id="media" className="py-24 lg:py-32 bg-card relative">
@@ -16,14 +27,14 @@ export async function Media() {
         {/* Section Header */}
         <div className="text-center mb-16 lg:mb-20">
           <span className="text-gold/70 text-sm tracking-[0.3em] uppercase mb-4 block">
-            Our Work
+            {r("media.eyebrow")}
           </span>
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-cream tracking-wide mb-6">
-            Media and Documentary Projects
+            {r("media.heading")}
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-6" />
           <p className="text-cream/60 text-lg max-w-2xl mx-auto">
-            Through cinematic storytelling, we preserve and share cultural heritage with the world
+            {r("media.intro")}
           </p>
         </div>
 
@@ -45,7 +56,7 @@ export async function Media() {
                   <VideoPlayer url={featured.videoUrl} poster={featured.coverImage} title={featured.title} />
                 ) : null}
                 <div className="absolute bottom-0 left-0 right-0 p-8 z-10 pointer-events-none">
-                  <span className="text-gold/70 text-sm tracking-wider uppercase">Featured Project</span>
+                  <span className="text-gold/70 text-sm tracking-wider uppercase">{r("media.featuredLabel")}</span>
                   <h3 className="font-heading text-2xl lg:text-3xl text-cream mt-2">{featured.title}</h3>
                   {featured.excerpt && (
                     <p className="text-cream/60 mt-2 max-w-2xl">{featured.excerpt}</p>
@@ -68,12 +79,12 @@ export async function Media() {
                         <path d="M8 5v14l11-7z" />
                       </svg>
                     </div>
-                    <p className="text-gold/70 text-sm tracking-wider">Documentary Clip To Be Added</p>
+                    <p className="text-gold/70 text-sm tracking-wider">{r("media.fallbackPlaceholder")}</p>
                   </div>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-8 z-10">
-                  <span className="text-gold/70 text-sm tracking-wider uppercase">Featured Project</span>
-                  <h3 className="font-heading text-2xl lg:text-3xl text-cream mt-2">Cultural Heritage Documentary Series</h3>
+                  <span className="text-gold/70 text-sm tracking-wider uppercase">{r("media.featuredLabel")}</span>
+                  <h3 className="font-heading text-2xl lg:text-3xl text-cream mt-2">{r("media.fallbackTitle")}</h3>
                 </div>
               </>
             )}
@@ -82,12 +93,7 @@ export async function Media() {
 
         {/* Project Categories */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { title: "Documentary Films", desc: "Long-form cultural documentaries", icon: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" },
-            { title: "Interview Series", desc: "Conversations with elders and leaders", icon: "M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" },
-            { title: "Photo Archives", desc: "Visual heritage documentation", icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" },
-            { title: "Audio Archives", desc: "Oral history recordings", icon: "M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" },
-          ].map((category) => (
+          {categories.map((category) => (
             <div
               key={category.title}
               className="bg-background/50 rounded p-6 border border-gold/10 hover:border-gold/20 transition-colors group text-center"
@@ -106,7 +112,7 @@ export async function Media() {
         {/* Articles Section */}
         <div className="mt-20">
           <h3 className="font-heading text-2xl text-cream text-center mb-10 tracking-wide">
-            Articles and News
+            {r("media.articlesHeading")}
           </h3>
           <div className="grid md:grid-cols-3 gap-6">
             {articles.length > 0
@@ -121,13 +127,13 @@ export async function Media() {
                         <svg className="w-12 h-12 text-gold/20 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <p className="text-cream/40 text-sm tracking-wider">Image To Be Added</p>
+                        <p className="text-cream/40 text-sm tracking-wider">{r("media.articlesPlaceholderImage")}</p>
                       </div>
                     </div>
                     <div className="p-6">
-                      <span className="text-gold/60 text-xs tracking-wider uppercase">Coming Soon</span>
-                      <h4 className="text-cream font-medium mt-2 mb-2">New Article Coming Soon</h4>
-                      <p className="text-cream/50 text-sm">Stories, updates, and news from our community will be featured here.</p>
+                      <span className="text-gold/60 text-xs tracking-wider uppercase">{r("media.articlesPlaceholderLabel")}</span>
+                      <h4 className="text-cream font-medium mt-2 mb-2">{r("media.articlesPlaceholderTitle")}</h4>
+                      <p className="text-cream/50 text-sm">{r("media.articlesPlaceholderText")}</p>
                     </div>
                   </div>
                 ))}

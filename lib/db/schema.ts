@@ -6,6 +6,7 @@ import {
   serial,
   integer,
   jsonb,
+  index,
 } from "drizzle-orm/pg-core"
 
 // --- Better Auth required tables -------------------------------------------
@@ -17,7 +18,7 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("emailVerified").notNull().default(false),
   image: text("image"),
-  // Role-based permissions: "admin" or "editor".
+  // Role-based permissions: "super_admin", "admin" or "editor".
   role: text("role").notNull().default("editor"),
   // Per-editor permission flags (admins always have both regardless).
   canPublish: boolean("canPublish").notNull().default(false),
@@ -68,12 +69,12 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updatedAt").defaultNow(),
 })
 
-// --- App tables ------------------------------------------------------------
+// --- Content ---------------------------------------------------------------
 // Single unified content table. The `type` column distinguishes articles,
 // interviews, documentaries, news, events, community projects, videos and
 // gallery photos so every content kind shares one editing pipeline.
 
-export type GalleryImage = { url: string; alt?: string }
+export type GalleryImage = { url: string; alt?: string; caption?: string; credit?: string }
 
 export const content = pgTable("content", {
   id: serial("id").primaryKey(),
@@ -97,7 +98,7 @@ export const content = pgTable("content", {
   seoTitle: text("seoTitle"),
   seoDescription: text("seoDescription"),
   socialImage: text("socialImage"),
-  // draft | published | archived
+  // draft | scheduled | published | archived
   status: text("status").notNull().default("draft"),
   featured: boolean("featured").notNull().default(false),
   // Manual ordering within a type (used for leadership/team, partners, etc.)
@@ -117,6 +118,58 @@ export const content = pgTable("content", {
 export type Content = typeof content.$inferSelect
 export type NewContent = typeof content.$inferInsert
 
+// --- Custom pages ----------------------------------------------------------
+
+export type PageSectionType =
+  | "hero"
+  | "richText"
+  | "imageText"
+  | "gallery"
+  | "video"
+  | "quote"
+  | "cta"
+
+export type PageSection = {
+  id: string
+  type: PageSectionType
+  heading?: string
+  subheading?: string
+  body?: string
+  image?: string
+  imageAlt?: string
+  gallery?: GalleryImage[]
+  videoUrl?: string
+  buttonLabel?: string
+  buttonHref?: string
+  quote?: string
+  attribution?: string
+}
+
+export const page = pgTable("page", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  excerpt: text("excerpt"),
+  coverImage: text("coverImage"),
+  sections: jsonb("sections").$type<PageSection[]>().notNull().default([]),
+  seoTitle: text("seoTitle"),
+  seoDescription: text("seoDescription"),
+  // draft | published
+  status: text("status").notNull().default("draft"),
+  showInNav: boolean("showInNav").notNull().default(false),
+  navLabel: text("navLabel"),
+  sortOrder: integer("sortOrder").notNull().default(0),
+  authorId: text("authorId"),
+  authorName: text("authorName"),
+  updatedById: text("updatedById"),
+  updatedByName: text("updatedByName"),
+  publishedAt: timestamp("publishedAt"),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+})
+
+export type Page = typeof page.$inferSelect
+
 // --- Site content: inline-editable page copy/image overrides ---------------
 
 export const siteContent = pgTable("site_content", {
@@ -130,6 +183,89 @@ export const siteContent = pgTable("site_content", {
 })
 
 export type SiteContent = typeof siteContent.$inferSelect
+
+// --- Navigation & social links ---------------------------------------------
+
+export const navItem = pgTable("nav_item", {
+  id: serial("id").primaryKey(),
+  // header | footer
+  location: text("location").notNull().default("header"),
+  label: text("label").notNull(),
+  href: text("href").notNull(),
+  sortOrder: integer("sortOrder").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+})
+
+export type NavItem = typeof navItem.$inferSelect
+
+export const socialLink = pgTable("social_link", {
+  id: serial("id").primaryKey(),
+  platform: text("platform").notNull(),
+  url: text("url").notNull(),
+  sortOrder: integer("sortOrder").notNull().default(0),
+  visible: boolean("visible").notNull().default(true),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+})
+
+export type SocialLink = typeof socialLink.$inferSelect
+
+// --- Content revisions (restorable snapshots) ------------------------------
+
+export const revision = pgTable(
+  "revision",
+  {
+    id: serial("id").primaryKey(),
+    // content | page | site_content
+    entityType: text("entityType").notNull(),
+    entityId: text("entityId").notNull(),
+    label: text("label").notNull(),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    note: text("note"),
+    createdById: text("createdById"),
+    createdByName: text("createdByName"),
+    createdAt: timestamp("createdAt").notNull().defaultNow(),
+  },
+  (t) => [index("revision_entity_idx").on(t.entityType, t.entityId, t.createdAt)],
+)
+
+export type Revision = typeof revision.$inferSelect
+
+// --- Activity log ----------------------------------------------------------
+
+export const activityLog = pgTable(
+  "activity_log",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("userId"),
+    userName: text("userName"),
+    userEmail: text("userEmail"),
+    // e.g. content.save, content.publish, media.upload, user.role, auth.login
+    action: text("action").notNull(),
+    entityType: text("entityType"),
+    entityId: text("entityId"),
+    summary: text("summary").notNull(),
+    createdAt: timestamp("createdAt").notNull().defaultNow(),
+  },
+  (t) => [index("activity_created_idx").on(t.createdAt)],
+)
+
+export type ActivityLog = typeof activityLog.$inferSelect
+
+// --- Password recovery links (for admins when email is not configured) ----
+
+export const recoveryLink = pgTable("recovery_link", {
+  id: serial("id").primaryKey(),
+  userId: text("userId").notNull(),
+  email: text("email").notNull(),
+  url: text("url").notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  usedAt: timestamp("usedAt"),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+})
+
+export type RecoveryLink = typeof recoveryLink.$inferSelect
 
 // --- Analytics: first-party page views -------------------------------------
 
@@ -152,16 +288,22 @@ export const media = pgTable("media", {
   id: serial("id").primaryKey(),
   url: text("url").notNull(),
   pathname: text("pathname"),
-  // image | video | audio | document
+  // image | video | audio | document | embed
   kind: text("kind").notNull().default("image"),
   filename: text("filename"),
   title: text("title"),
   alt: text("alt"),
+  caption: text("caption"),
+  description: text("description"),
+  credit: text("credit"),
+  // Folder / category used to organise the library.
+  folder: text("folder").notNull().default("General"),
   tags: jsonb("tags").$type<string[]>().notNull().default([]),
   size: integer("size"),
   contentType: text("contentType"),
   uploadedById: text("uploadedById"),
   createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
 })
 
 export type Media = typeof media.$inferSelect

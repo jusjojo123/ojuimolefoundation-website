@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:migrate": "node scripts/migrate.mjs && node scripts/migrate-phase2.mjs && node scripts/migrate-cms.mjs"
   },
   "dependencies": {
     "@google-analytics/data": "^7.0.0",

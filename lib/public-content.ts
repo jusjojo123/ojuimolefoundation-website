@@ -1,14 +1,23 @@
 import "server-only"
 import { db } from "@/lib/db"
-import { content, type Content } from "@/lib/db/schema"
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm"
+import { content, page, type Content, type Page } from "@/lib/db/schema"
+import { and, asc, desc, eq, inArray, lte, ne, or, sql } from "drizzle-orm"
 import {
   CONTENT_TYPE_LIST,
   type ContentTypeConfig,
 } from "@/lib/content-config"
 
-// Public queries only ever return PUBLISHED rows. These are safe to call from
-// server components rendering the marketing site.
+// Public queries only ever return content that is publicly visible:
+// published rows plus scheduled rows whose scheduled time has arrived.
+// These are safe to call from server components rendering the marketing site.
+
+function publiclyVisible() {
+  const now = new Date()
+  return or(
+    eq(content.status, "published"),
+    and(eq(content.status, "scheduled"), lte(content.publishDate, now)),
+  )
+}
 
 export async function getPublishedByTypes(
   types: string[],
@@ -18,8 +27,8 @@ export async function getPublishedByTypes(
     return await db
       .select()
       .from(content)
-      .where(and(eq(content.status, "published"), inArray(content.type, types)))
-      .orderBy(desc(content.featured), desc(content.publishedAt), desc(content.createdAt))
+      .where(and(publiclyVisible(), inArray(content.type, types)))
+      .orderBy(desc(content.featured), desc(content.publishedAt), desc(content.publishDate), desc(content.createdAt))
       .limit(limit)
   } catch (err) {
     console.log("[v0] getPublishedByTypes failed:", err)
@@ -32,14 +41,14 @@ export async function getFeaturedByType(type: string): Promise<Content | null> {
     const [featured] = await db
       .select()
       .from(content)
-      .where(and(eq(content.status, "published"), eq(content.type, type), eq(content.featured, true)))
+      .where(and(publiclyVisible(), eq(content.type, type), eq(content.featured, true)))
       .orderBy(desc(content.publishedAt))
       .limit(1)
     if (featured) return featured
     const [latest] = await db
       .select()
       .from(content)
-      .where(and(eq(content.status, "published"), eq(content.type, type)))
+      .where(and(publiclyVisible(), eq(content.type, type)))
       .orderBy(desc(content.publishedAt))
       .limit(1)
     return latest ?? null
@@ -71,7 +80,7 @@ export async function getPublishedForPath(
   return getPublishedByTypes([cfg.type], limit)
 }
 
-/** Fetch a single published item by its slug. */
+/** Fetch a single publicly visible item by its slug. */
 export async function getPublishedBySlug(slug: string): Promise<Content | null> {
   try {
     const [row] = await db
@@ -79,7 +88,7 @@ export async function getPublishedBySlug(slug: string): Promise<Content | null> 
       .from(content)
       .where(
         and(
-          eq(content.status, "published"),
+          publiclyVisible(),
           eq(content.slug, slug),
           // The homepage team section is not a standalone detail page.
           ne(content.type, "leadership"),
@@ -93,7 +102,7 @@ export async function getPublishedBySlug(slug: string): Promise<Content | null> 
   }
 }
 
-/** Slugs for all published content — powers generateStaticParams / sitemap. */
+/** Slugs for all publicly visible content — powers generateStaticParams / sitemap. */
 export async function allPublishedSlugs(): Promise<
   { slug: string; type: string; updatedAt: Date }[]
 > {
@@ -101,7 +110,7 @@ export async function allPublishedSlugs(): Promise<
     return await db
       .select({ slug: content.slug, type: content.type, updatedAt: content.updatedAt })
       .from(content)
-      .where(and(eq(content.status, "published"), ne(content.type, "leadership")))
+      .where(and(publiclyVisible(), ne(content.type, "leadership")))
   } catch (err) {
     console.log("[v0] allPublishedSlugs failed:", err)
     return []
@@ -116,7 +125,7 @@ export async function getRelated(type: string, excludeId: number, limit = 3): Pr
       .from(content)
       .where(
         and(
-          eq(content.status, "published"),
+          publiclyVisible(),
           eq(content.type, type),
           sql`${content.id} <> ${excludeId}`,
         ),
@@ -137,7 +146,7 @@ export async function sectionsWithContent(): Promise<
     const rows = await db
       .select({ type: content.type, count: sql<number>`count(*)::int` })
       .from(content)
-      .where(eq(content.status, "published"))
+      .where(publiclyVisible())
       .groupBy(content.type)
     const counts = new Map(rows.map((r) => [r.type, r.count]))
     return CONTENT_TYPE_LIST.filter((c) => (counts.get(c.type) ?? 0) > 0).map((c) => ({
@@ -150,5 +159,36 @@ export async function sectionsWithContent(): Promise<
   } catch (err) {
     console.log("[v0] sectionsWithContent failed:", err)
     return []
+  }
+}
+
+// --- Custom pages ----------------------------------------------------------
+
+/** All published custom pages (for navigation, sitemap and static params). */
+export async function getPublishedPages(): Promise<Page[]> {
+  try {
+    return await db
+      .select()
+      .from(page)
+      .where(eq(page.status, "published"))
+      .orderBy(asc(page.sortOrder), asc(page.title))
+  } catch (err) {
+    console.log("[v0] getPublishedPages failed:", err)
+    return []
+  }
+}
+
+/** A single published custom page by slug. */
+export async function getPublishedPage(slug: string): Promise<Page | null> {
+  try {
+    const [row] = await db
+      .select()
+      .from(page)
+      .where(and(eq(page.slug, slug), eq(page.status, "published")))
+      .limit(1)
+    return row ?? null
+  } catch (err) {
+    console.log("[v0] getPublishedPage failed:", err)
+    return null
   }
 }

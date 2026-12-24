@@ -1,8 +1,9 @@
 import { getSiteContentMap, resolve } from "@/lib/site-content";
+import { getSocialLinks } from "@/lib/navigation";
 import { EditableText } from "@/components/edit/editable-text";
 import { ContactForm } from "@/components/contact-form";
 
-const socialLinks = [
+const socialIcons = [
   {
     name: "Facebook",
     href: "https://facebook.com/OjuImoleMedia",
@@ -45,7 +46,13 @@ const contactMeta = [
 ];
 
 export async function Contact() {
-  const c = await getSiteContentMap();
+  const [c, socialRows] = await Promise.all([getSiteContentMap(), getSocialLinks()]);
+  const socialLinks = socialRows.map((row) => {
+    const known = socialIcons.find(
+      (s) => s.name.toLowerCase() === row.label.toLowerCase(),
+    );
+    return { name: row.label, href: row.href, icon: known?.icon ?? null };
+  });
 
   return (
     <section id="contact" className="py-24 lg:py-32 bg-card">
@@ -138,9 +145,15 @@ export async function Contact() {
                     className="w-11 h-11 rounded-full bg-background border border-gold/20 flex items-center justify-center text-cream/60 hover:text-gold hover:border-gold/40 transition-colors"
                     aria-label={social.name}
                   >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d={social.icon} />
-                    </svg>
+                    {social.icon ? (
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={social.icon} />
+                      </svg>
+                    ) : (
+                      <span className="text-sm font-medium uppercase" aria-hidden="true">
+                        {social.name.charAt(0)}
+                      </span>
+                    )}
                   </a>
                 ))}
               </div>
