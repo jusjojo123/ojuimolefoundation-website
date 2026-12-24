@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SITE_URL } from "@/lib/site"
-import { allPublishedSlugs, sectionsWithContent } from "@/lib/public-content"
+import { allPublishedSlugs, getPublishedPages, sectionsWithContent } from "@/lib/public-content"
 import { contentTypePath } from "@/lib/content-config"
 
 export const revalidate = 300
@@ -31,6 +31,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({
         url: `${SITE_URL}/${contentTypePath(item.type)}/${item.slug}`,
         lastModified: item.updatedAt,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      })
+    }
+
+    const pages = await getPublishedPages()
+    for (const p of pages) {
+      entries.push({
+        url: `${SITE_URL}/${p.slug}`,
+        lastModified: p.updatedAt,
         changeFrequency: "monthly",
         priority: 0.6,
       })

@@ -4,10 +4,13 @@ import { notFound } from "next/navigation"
 import {
   configForPath,
   getPublishedForPath,
+  getPublishedPage,
+  getPublishedPages,
   allSectionPaths,
 } from "@/lib/public-content"
 import { PageShell } from "@/components/public/page-shell"
 import { ContentCard } from "@/components/public/content-card"
+import { CustomPage } from "@/components/public/custom-page"
 import { SITE_NAME, SITE_URL } from "@/lib/site"
 
 type Params = { section: string }
@@ -15,7 +18,8 @@ type Params = { section: string }
 export const revalidate = 300
 
 export async function generateStaticParams() {
-  return allSectionPaths().map((section) => ({ section }))
+  const [pages] = await Promise.all([getPublishedPages()])
+  return [...allSectionPaths(), ...pages.map((p) => p.slug)].map((section) => ({ section }))
 }
 
 export async function generateMetadata({
@@ -25,7 +29,25 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { section } = await params
   const cfg = configForPath(section)
-  if (!cfg) return { title: "Not found" }
+  if (!cfg) {
+    const page = await getPublishedPage(section)
+    if (!page) return { title: "Not found" }
+    const title = `${page.seoTitle || page.title} | ${SITE_NAME}`
+    const description = page.seoDescription || page.excerpt || undefined
+    return {
+      title,
+      description,
+      alternates: { canonical: `/${page.slug}` },
+      openGraph: {
+        title,
+        description,
+        url: `${SITE_URL}/${page.slug}`,
+        siteName: SITE_NAME,
+        type: "website",
+        ...(page.coverImage ? { images: [{ url: page.coverImage }] } : {}),
+      },
+    }
+  }
   const title = `${cfg.plural} | ${SITE_NAME}`
   return {
     title,
@@ -48,7 +70,17 @@ export default async function SectionPage({
 }) {
   const { section } = await params
   const cfg = configForPath(section)
-  if (!cfg) notFound()
+
+  // Not a content section: try a CMS-built custom page.
+  if (!cfg) {
+    const custom = await getPublishedPage(section)
+    if (!custom) notFound()
+    return (
+      <PageShell>
+        <CustomPage page={custom} />
+      </PageShell>
+    )
+  }
 
   const items = await getPublishedForPath(section)
 

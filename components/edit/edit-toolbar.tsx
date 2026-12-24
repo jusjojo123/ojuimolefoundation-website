@@ -13,7 +13,7 @@ export function EditToolbar() {
         <span className="hidden sm:flex items-center gap-2 pr-2 border-r border-gold/15">
           <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
           <span className="text-xs text-cream/70 tracking-wider">
-            {role === "admin" ? "Admin" : "Editor"}
+            {role === "super_admin" ? "Super Admin" : role === "admin" ? "Administrator" : "Editor"}
           </span>
         </span>
 

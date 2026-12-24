@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { saveContent } from "@/app/actions/content"
+import { saveContent, restoreContentRevision } from "@/app/actions/content"
 import { MediaUploader } from "@/components/admin/media-uploader"
 import { RichTextEditor } from "@/components/admin/rich-text-editor"
 import { VideoEmbed } from "@/components/public/video-embed"
@@ -15,10 +15,19 @@ import {
 } from "@/lib/content-config"
 import type { Content, GalleryImage } from "@/lib/db/schema"
 
+type RevisionRow = {
+  id: number
+  label: string
+  note: string | null
+  createdByName: string | null
+  createdAt: Date | string
+}
+
 type Props = {
   initial?: Content
   defaultType?: ContentType
   canPublish?: boolean
+  revisions?: RevisionRow[]
 }
 
 const inputClass =
@@ -32,7 +41,16 @@ function toDateInput(d: Date | string | null | undefined): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function ContentEditor({ initial, defaultType, canPublish = true }: Props) {
+/** Value for a datetime-local input, expressed in the browser's local time. */
+function toDateTimeLocal(d: Date | string | null | undefined): string {
+  if (!d) return ""
+  const date = typeof d === "string" ? new Date(d) : d
+  if (Number.isNaN(date.getTime())) return ""
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+export function ContentEditor({ initial, defaultType, canPublish = true, revisions = [] }: Props) {
   const router = useRouter()
   const [type, setType] = useState<ContentType>(
     (initial?.type as ContentType) ?? defaultType ?? "article",
@@ -52,6 +70,9 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
   const [location, setLocation] = useState(initial?.location ?? "")
   const [eventDate, setEventDate] = useState(toDateInput(initial?.eventDate))
   const [publishDate, setPublishDate] = useState(toDateInput(initial?.publishDate))
+  const [scheduledFor, setScheduledFor] = useState(
+    initial?.status === "scheduled" ? toDateTimeLocal(initial?.publishDate) : "",
+  )
   const [authorName, setAuthorName] = useState(initial?.authorName ?? "")
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "")
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "")
@@ -60,7 +81,8 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
   const [showSeo, setShowSeo] = useState(false)
 
   const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState<null | "draft" | "published">(null)
+  const [saving, setSaving] = useState<null | "draft" | "published" | "scheduled">(null)
+  const [restoring, setRestoring] = useState(false)
 
   const fields = useMemo(() => CONTENT_TYPES[type].fields, [type])
   const typeLabel = CONTENT_TYPES[type].label
@@ -71,8 +93,18 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
     setTagInput("")
   }
 
-  async function save(status: "draft" | "published") {
+  async function save(status: "draft" | "published" | "scheduled") {
     setError(null)
+    if (status === "scheduled") {
+      if (!scheduledFor) {
+        setError("Choose the date and time you want this to go live.")
+        return
+      }
+      if (new Date(scheduledFor).getTime() <= Date.now()) {
+        setError("The scheduled date and time must be in the future.")
+        return
+      }
+    }
     setSaving(status)
     const res = await saveContent({
       id: initial?.id,
@@ -91,6 +123,7 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
       location,
       eventDate: eventDate || null,
       publishDate: publishDate || null,
+      scheduledFor: status === "scheduled" ? new Date(scheduledFor).toISOString() : null,
       authorName,
       seoTitle,
       seoDescription,
@@ -105,6 +138,18 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
     }
     router.push("/admin/dashboard")
     router.refresh()
+  }
+
+  async function restore(revisionId: number) {
+    if (!confirm("Restore this version? The current version is saved to history first.")) return
+    setRestoring(true)
+    const res = await restoreContentRevision(revisionId)
+    setRestoring(false)
+    if (!res.ok) {
+      setError(res.error)
+      return
+    }
+    window.location.reload()
   }
 
   return (
@@ -296,6 +341,29 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
         </div>
       </div>
 
+      {/* Scheduled publishing */}
+      {canPublish && (
+        <div className="flex flex-col gap-2 pt-2 border-t border-border">
+          <label htmlFor="scheduled-for" className={labelClass}>
+            Schedule Publishing (optional)
+          </label>
+          <input
+            id="scheduled-for"
+            type="datetime-local"
+            value={scheduledFor}
+            onChange={(e) => setScheduledFor(e.target.value)}
+            className={`${inputClass} sm:max-w-xs`}
+          />
+          <span className="text-xs text-cream/40" suppressHydrationWarning>
+            Choose when this item should go live automatically, then press Schedule. It stays
+            hidden from the public website until that date and time.
+            {initial?.status === "scheduled" && initial.publishDate
+              ? ` Currently scheduled for ${new Date(initial.publishDate).toLocaleString()}.`
+              : ""}
+          </span>
+        </div>
+      )}
+
       {/* Body — rich text */}
       {fields.body && (
         <div className="flex flex-col gap-2">
@@ -402,7 +470,16 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
             disabled={saving !== null}
             className="rounded-md gold-gradient text-primary-foreground font-medium tracking-wide px-6 py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {saving === "published" ? "Publishing…" : "Publish"}
+            {saving === "published" ? "Publishing…" : initial?.status === "published" ? "Update Published" : "Publish"}
+          </button>
+        )}
+        {canPublish && (
+          <button
+            onClick={() => save("scheduled")}
+            disabled={saving !== null || !scheduledFor}
+            className="rounded-md border border-gold/50 text-gold px-6 py-2.5 hover:bg-gold/10 transition-colors disabled:opacity-40"
+          >
+            {saving === "scheduled" ? "Scheduling…" : "Schedule"}
           </button>
         )}
         <button
@@ -412,9 +489,19 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
         >
           {saving === "draft" ? "Saving…" : "Save Draft"}
         </button>
+        {initial?.id && (
+          <a
+            href={`/preview/${initial.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-cream/70 hover:text-gold transition-colors px-2"
+          >
+            Preview ↗
+          </a>
+        )}
         {!canPublish && (
           <span className="text-xs text-cream/40">
-            Your account can save drafts. An administrator can publish them.
+            Your account can save drafts. A publisher can publish them.
           </span>
         )}
         <button
@@ -425,6 +512,43 @@ export function ContentEditor({ initial, defaultType, canPublish = true }: Props
           Cancel
         </button>
       </div>
+
+      {/* Revision history */}
+      {initial?.id && (
+        <section className="rounded-md border border-border">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+            <h2 className="text-sm text-cream/80">Revision History</h2>
+            <span className="text-xs text-cream/40">{revisions.length} saved version{revisions.length === 1 ? "" : "s"}</span>
+          </div>
+          {revisions.length === 0 ? (
+            <p className="px-4 py-4 text-sm text-cream/40">
+              Versions are recorded automatically each time you save, publish or restore.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {revisions.map((rev) => (
+                <li key={rev.id} className="flex flex-col sm:flex-row sm:items-center gap-2 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-cream truncate">{rev.note || "Saved version"}</p>
+                    <p className="text-xs text-cream/40">
+                      {new Date(rev.createdAt).toLocaleString()}
+                      {rev.createdByName ? ` · ${rev.createdByName}` : ""} · #{rev.id}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => restore(rev.id)}
+                    disabled={restoring}
+                    className="text-sm text-gold hover:underline disabled:opacity-50 self-start sm:self-auto"
+                  >
+                    {restoring ? "Restoring…" : "Restore"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   )
 }

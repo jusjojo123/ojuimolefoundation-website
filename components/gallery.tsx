@@ -1,6 +1,8 @@
 import Image from "next/image"
 import { getPublishedByTypes } from "@/lib/public-content"
 import { VideoPlayer } from "@/components/video-player"
+import { getSiteContentMap, resolve } from "@/lib/site-content"
+import { siteDefault } from "@/lib/site-content-registry"
 
 const fallbackItems = [
   { src: "/images/cultural-event.jpg", alt: "Egbé Omo Oni Isese cultural performance with traditional drums", title: "Cultural Performance", subtitle: "Isese traditions celebration" },
@@ -14,10 +16,12 @@ const fallbackItems = [
 type Photo = { src: string; alt: string; title?: string; subtitle?: string }
 
 export async function Gallery() {
-  const [galleryPosts, videos] = await Promise.all([
-    getPublishedByTypes(["gallery", "event", "project"], 24),
+  const [galleryPosts, videos, c] = await Promise.all([
+    getPublishedByTypes(["gallery", "event", "charity", "outreach", "youth"], 24),
     getPublishedByTypes(["video"], 6),
+    getSiteContentMap(),
   ])
+  const r = (key: string) => resolve(c, key, siteDefault(key))
 
   // Flatten CMS gallery content into a list of photos (cover images + gallery arrays).
   const cmsPhotos: Photo[] = []
@@ -39,14 +43,14 @@ export async function Gallery() {
         {/* Section Header */}
         <div className="text-center mb-16 lg:mb-20">
           <span className="text-gold/70 text-sm tracking-[0.3em] uppercase mb-4 block">
-            Visual Stories
+            {r("gallery.eyebrow")}
           </span>
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-cream tracking-wide mb-6">
-            Community Gallery
+            {r("gallery.heading")}
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-6" />
           <p className="text-cream/60 text-lg max-w-2xl mx-auto">
-            Capturing moments of culture, community, and celebration
+            {r("gallery.intro")}
           </p>
         </div>
 
@@ -94,7 +98,7 @@ export async function Gallery() {
         {/* Video Gallery Section */}
         <div className="mt-16">
           <h3 className="font-heading text-xl text-cream text-center mb-8 tracking-wide">
-            Video Gallery
+            {r("gallery.videoHeading")}
           </h3>
           <div className="grid md:grid-cols-3 gap-6">
             {videos.length > 0

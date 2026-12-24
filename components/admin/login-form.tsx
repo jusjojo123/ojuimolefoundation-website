@@ -1,8 +1,9 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { authClient } from "@/lib/auth-client"
+import { signInAction } from "@/app/actions/auth"
 
 export function LoginForm() {
   const router = useRouter()
@@ -15,9 +16,9 @@ export function LoginForm() {
     e.preventDefault()
     setError(null)
     setLoading(true)
-    const { error } = await authClient.signIn.email({ email, password })
-    if (error) {
-      setError(error.message || "Invalid email or password.")
+    const res = await signInAction({ email, password })
+    if (!res.ok) {
+      setError(res.error)
       setLoading(false)
       return
     }
@@ -44,9 +45,17 @@ export function LoginForm() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="password" className="text-sm text-cream/70 tracking-wide">
-          Password
-        </label>
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor="password" className="text-sm text-cream/70 tracking-wide">
+            Password
+          </label>
+          <Link
+            href="/admin/forgot-password"
+            className="text-xs text-gold/80 hover:text-gold transition-colors"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <input
           id="password"
           type="password"

@@ -1,45 +1,19 @@
 import Image from "next/image";
+import { getSiteContentMap, resolve } from "@/lib/site-content";
+import { siteDefault } from "@/lib/site-content-registry";
 
-const elderFeatures = [
-  {
-    title: "Community Wisdom Gathering",
-    description: "Elders and community members united in traditional ceremony",
-    image: "/images/elders-community.jpg",
-  },
-  {
-    title: "Elder Interview Coming Soon",
-    description: "Documenting wisdom from community elders",
-    image: "/images/elder-interview.jpg",
-  },
-  {
-    title: "Cultural Archive Documentation",
-    description: "Preserving oral traditions for future generations",
-    image: "/images/elder-storytelling.jpg",
-  },
-  {
-    title: "Community Wisdom Series",
-    description: "Traditional drumming and ceremonial gatherings",
-    image: "/images/elder-drumming.jpg",
-  },
-  {
-    title: "Voices of Heritage",
-    description: "Intergenerational knowledge transfer",
-    image: "/images/elder-teaching.jpg",
-  },
-  {
-    title: "Traditional Knowledge Preservation",
-    description: "Sacred traditions and community blessings",
-    image: "/images/elder-blessing.jpg",
-  },
-];
+export async function HonoringElders() {
+  const c = await getSiteContentMap();
+  const r = (key: string) => resolve(c, key, siteDefault(key));
 
-const placeholders = [
-  "Elder Portrait Coming Soon",
-  "Oral History Archive",
-  "Sacred Traditions Documentation",
-];
+  const elderFeatures = [1, 2, 3, 4, 5, 6].map((n) => ({
+    title: r(`elders.feature${n}.title`),
+    description: r(`elders.feature${n}.desc`),
+    image: r(`elders.feature${n}.image`),
+  }));
 
-export function HonoringElders() {
+  const placeholders = [1, 2, 3].map((n) => r(`elders.placeholder${n}`));
+
   return (
     <section id="elders" className="py-24 lg:py-32 bg-card relative overflow-hidden">
       {/* Warm ambient background */}
@@ -52,14 +26,14 @@ export function HonoringElders() {
         {/* Section Header */}
         <div className="text-center mb-16 lg:mb-20">
           <span className="text-gold/70 text-sm tracking-[0.3em] uppercase mb-4 block">
-            Preserving Heritage
+            {r("elders.eyebrow")}
           </span>
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-cream tracking-wide mb-6">
-            Honoring Our Elders
+            {r("elders.title")}
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-8" />
           <p className="text-cream/70 text-lg lg:text-xl max-w-3xl mx-auto leading-relaxed">
-            We believe the wisdom of our elders carries the light of history, culture, spirituality, and community memory. Through storytelling, documentation, and preservation, we honor the voices that continue to guide future generations.
+            {r("elders.intro")}
           </p>
         </div>
 
@@ -72,25 +46,23 @@ export function HonoringElders() {
             >
               <div className="aspect-[4/3] relative overflow-hidden">
                 <Image
-                  src={feature.image}
+                  src={feature.image || "/placeholder.svg"}
                   alt={feature.title}
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 {/* Warm overlay on hover */}
                 <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-                
+
                 {/* Gold accent line */}
                 <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-gold group-hover:w-full transition-all duration-500" />
               </div>
-              
+
               <div className="p-6">
                 <h3 className="font-heading text-lg text-cream mb-2 group-hover:text-gold transition-colors">
                   {feature.title}
                 </h3>
-                <p className="text-cream/60 text-sm">
-                  {feature.description}
-                </p>
+                <p className="text-cream/60 text-sm">{feature.description}</p>
               </div>
             </div>
           ))}
@@ -120,7 +92,7 @@ export function HonoringElders() {
         <div className="mt-16 text-center">
           <div className="w-16 h-px bg-gold/30 mx-auto mb-8" />
           <p className="text-cream/60 text-base lg:text-lg italic max-w-2xl mx-auto">
-            &ldquo;The wisdom of our ancestors is not meant to be locked away, but to flow through generations like a river of light, nourishing all who seek its guidance.&rdquo;
+            &ldquo;{r("elders.quote")}&rdquo;
           </p>
           <div className="w-16 h-px bg-gold/30 mx-auto mt-8" />
         </div>
