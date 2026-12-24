@@ -17,8 +17,11 @@ export function SpiritualHeritage() {
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-8" />
           <p className="text-cream/70 text-lg max-w-3xl mx-auto leading-relaxed">
-            Ojú Ìmọ́lẹ̀ Media Foundation honors and documents the sacred traditions of Isese and Ifá, 
-            preserving ancestral wisdom for future generations through education, media, and community engagement.
+            Ojú Ìmọ́lẹ̀ Media Foundation is dedicated to honoring, documenting and preserving the sacred
+            traditions of Yoruba Isese and Ifa, alongside the Orisa tradition of Trinidad and Tobago. Through
+            education, media, cultural exchange and community engagement, we seek to safeguard ancestral
+            wisdom, uphold the distinct identity of each tradition and build upon the legacy of our ancestors
+            for future generations.
           </p>
         </div>
 
