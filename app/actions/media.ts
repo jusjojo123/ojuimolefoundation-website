@@ -1,7 +1,8 @@
 "use server"
 
 import { db } from "@/lib/db"
-import { media, type Media } from "@/lib/db/schema"
+import { content, media, page, siteContent, type Media } from "@/lib/db/schema"
+import { SITE_CONTENT_FIELDS } from "@/lib/site-content-registry"
 import { requireUser } from "@/lib/auth-helpers"
 import { logActivity } from "@/lib/activity"
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm"
@@ -200,10 +201,52 @@ export async function replaceMediaFile(input: {
     .where(eq(media.id, input.id))
     .returning()
 
-  // Remove the superseded blob once the record points at the new file.
-  if (existing.url && existing.url !== input.url && existing.url.includes(".public.blob.vercel-storage.com")) {
+  // Point every CMS reference at the new file so replacing a photograph
+  // updates the public site everywhere it is used, including fields that were
+  // still relying on the original /images/... default.
+  const previousUrl = existing.url
+  if (previousUrl !== input.url) {
+    const patch = { value: input.url, updatedAt: new Date(), updatedById: user.id, updatedByName: user.name }
+
+    await db.update(siteContent).set(patch).where(eq(siteContent.value, previousUrl))
+
+    for (const field of SITE_CONTENT_FIELDS) {
+      if (field.type !== "image" || field.default !== previousUrl) continue
+      await db
+        .insert(siteContent)
+        .values({ key: field.key, type: "image", ...patch })
+        .onConflictDoUpdate({ target: siteContent.key, set: patch })
+    }
+
+    const contentPatch = { updatedAt: new Date(), updatedById: user.id, updatedByName: user.name }
+    for (const column of [
+      content.coverImage,
+      content.socialImage,
+      content.videoUrl,
+      content.audioUrl,
+      content.documentUrl,
+    ] as const) {
+      await db.update(content).set({ ...contentPatch, [column.name]: input.url }).where(eq(column, previousUrl))
+    }
+    await db.update(page).set({ ...contentPatch, coverImage: input.url }).where(eq(page.coverImage, previousUrl))
+
+    // Galleries, page sections and rich-text bodies keep URLs inside JSON/HTML.
+    const like = `%${previousUrl}%`
+    await db.execute(
+      sql`UPDATE content SET gallery = replace(gallery::text, ${previousUrl}, ${input.url})::jsonb, "updatedAt" = now() WHERE gallery::text LIKE ${like}`,
+    )
+    await db.execute(
+      sql`UPDATE content SET body = replace(body, ${previousUrl}, ${input.url}), "updatedAt" = now() WHERE body LIKE ${like}`,
+    )
+    await db.execute(
+      sql`UPDATE page SET sections = replace(sections::text, ${previousUrl}, ${input.url})::jsonb, "updatedAt" = now() WHERE sections::text LIKE ${like}`,
+    )
+  }
+
+  // Remove the superseded blob once the record and its references point at the new file.
+  if (previousUrl && previousUrl !== input.url && previousUrl.includes(".public.blob.vercel-storage.com")) {
     try {
-      await del(existing.url)
+      await del(previousUrl)
     } catch (err) {
       console.log("[v0] blob delete during replace failed:", err)
     }
@@ -217,6 +260,7 @@ export async function replaceMediaFile(input: {
     summary: `${user.name} replaced the file for "${row.title ?? row.filename ?? row.id}"`,
   })
   revalidatePath("/admin/dashboard/media")
+  revalidatePath("/", "layout")
   return { ok: true as const, media: row }
 }
 

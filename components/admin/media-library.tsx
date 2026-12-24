@@ -126,7 +126,10 @@ export function MediaLibrary({
         setFeedback({ ok: false, text: res.error })
         return
       }
-      setFeedback({ ok: true, text: "File replaced. Content that already uses the old file keeps the old link; choose the new file again in that content." })
+      setFeedback({
+      ok: true,
+      text: "File replaced. Every page, post and website field that used the old photograph now shows the new one.",
+    })
       await refresh()
     } catch (err) {
       console.log("[v0] media replace error:", err)
