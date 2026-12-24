@@ -17,9 +17,49 @@ export function SpiritualHeritage() {
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-8" />
           <p className="text-cream/70 text-lg max-w-3xl mx-auto leading-relaxed">
-            Ojú Imọ̀lẹ̀ Media Foundation honors and documents the sacred traditions of Ifá and Isese, 
-            preserving ancestral wisdom for future generations through education, media, and community engagement.
+            Ojú Ìmọ́lẹ̀ Media Foundation is dedicated to honoring, documenting and preserving the sacred
+            traditions of Yoruba Isese and Ifa, alongside the Orisa tradition of Trinidad and Tobago. Through
+            education, media, cultural exchange and community engagement, we seek to safeguard ancestral
+            wisdom, uphold the distinct identity of each tradition and build upon the legacy of our ancestors
+            for future generations.
           </p>
+        </div>
+
+        {/* Isese Section */}
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
+          <div>
+            <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-gold/20">
+              <Image
+                src="/images/obatala-sacred-items.jpg"
+                alt="Sacred Obatala items including white eleke beads, ceremonial vessels, and sacred objects"
+                fill
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
+            </div>
+          </div>
+          <div>
+            <p className="text-gold/60 text-sm tracking-[0.2em] uppercase mb-3">Living Tradition</p>
+            <h3 className="font-heading text-2xl md:text-3xl text-cream mb-6">
+              Isese: The Original Way
+            </h3>
+            <div className="space-y-4 text-cream/70 leading-relaxed">
+              <p>
+                Isese (meaning &quot;the source&quot; or &quot;the original way&quot;) refers to the traditional and cultural 
+                practices of the Isese community. It encompasses the study, practice, and wisdom of Ifá, alignment with the Òrìṣà (deities), 
+                veneration of ancestors, and adherence to ancient customs that have been passed down through generations.
+              </p>
+              <p>
+                In Trinidad and Tobago and throughout the Caribbean diaspora, Isese traditions have been preserved 
+                and adapted, creating vibrant communities that maintain connections to their African ancestral roots 
+                while developing unique expressions of the tradition.
+              </p>
+              <p>
+                Isese practitioners gather for ceremonies, festivals, educational programs, and community celebrations that honor ancestral traditions, 
+                celebrate life passages, strengthen community bonds, and preserve sacred cultural knowledge through shared spiritual and cultural practices.
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* About Ifá Section */}
@@ -59,39 +99,46 @@ export function SpiritualHeritage() {
           </div>
         </div>
 
-        {/* Isese Section */}
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
-          <div>
-            <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-gold/20">
-              <Image
-                src="/images/obatala-sacred-items.jpg"
-                alt="Sacred Obatala items including white eleke beads, ceremonial vessels, and sacred objects"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
-            </div>
-          </div>
-          <div>
-            <p className="text-gold/60 text-sm tracking-[0.2em] uppercase mb-3">Living Tradition</p>
-            <h3 className="font-heading text-2xl md:text-3xl text-cream mb-6">
-              Isese: The Original Way
-            </h3>
-            <div className="space-y-4 text-cream/70 leading-relaxed">
-              <p>
-                Isese (meaning &quot;the source&quot; or &quot;the original way&quot;) refers to the traditional and cultural 
-                practices of the Isese community. It encompasses the study, practice, and wisdom of Ifá, alignment with the Òrìṣà (deities), 
-                veneration of ancestors, and adherence to ancient customs that have been passed down through generations.
-              </p>
-              <p>
-                In Trinidad and Tobago and throughout the Caribbean diaspora, Isese traditions have been preserved 
-                and adapted, creating vibrant communities that maintain connections to their African ancestral roots 
-                while developing unique expressions of the tradition.
-              </p>
-              <p>
-                Isese practitioners gather for ceremonies, festivals, educational programs, and community celebrations that honor ancestral traditions, 
-                celebrate life passages, strengthen community bonds, and preserve sacred cultural knowledge through shared spiritual and cultural practices.
-              </p>
+        {/* Orisa Tradition of Trinidad and Tobago */}
+        <div className="mb-20">
+          <div className="bg-card/30 border border-gold/10 rounded-lg p-8 lg:p-12">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-10">
+                <h3 className="font-heading text-2xl md:text-3xl text-cream mb-4 text-balance">
+                  The Orisa Tradition of Trinidad and Tobago
+                </h3>
+                <div className="w-16 h-px bg-gold/30 mx-auto" />
+              </div>
+              <div className="space-y-4 text-cream/70 leading-relaxed">
+                <p>
+                  Rooted in African spirituality, particularly Yoruba traditions, the Orisa tradition of
+                  Trinidad and Tobago embodies the resilience, devotion and ancestral wisdom of our forebears.
+                </p>
+                <p>
+                  Through spiritual yards, Orisa feasts, sacred drumming, traditional chants, ceremonial
+                  dances, ancestral reverence and communal worship, our ancestors preserved and developed a
+                  distinctive spiritual and cultural heritage that continues to be practised across generations.
+                </p>
+                <p>
+                  Although the Orisa tradition of Trinidad and Tobago and Yoruba Isese share ancestral roots
+                  and certain spiritual similarities, they are distinct traditions with their own ritual
+                  systems, ceremonial practices and methods of worship. The veneration of Ifa, Idafa (Ifa
+                  divination) and Ebo Riru (prescribed ritual sacrifice) are practices associated with Yoruba
+                  Isese and do not form part of the traditional Orisa system of worship in Trinidad and Tobago.
+                </p>
+                <p>
+                  Oju Imole Media Foundation is committed to honouring, documenting and preserving this living
+                  tradition, recognising the invaluable contributions of our ancestors, elders and spiritual
+                  communities.
+                </p>
+                <p>
+                  Through education, interviews, cultural exchange and historical documentation, we seek to
+                  foster mutual understanding while respecting the distinct identity, integrity and practices
+                  of both traditions. Our purpose is to build upon and add to the foundation our ancestors
+                  left us, not to take away from, diminish or replace what they established, ensuring that
+                  their legacy is preserved for future generations.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -154,7 +201,7 @@ export function SpiritualHeritage() {
               Educational Resources
             </h3>
             <p className="text-cream/60 max-w-2xl mx-auto">
-              We are committed to providing accessible education about Ifá and Isese traditions 
+              We are committed to providing accessible education about Isese and Ifá traditions 
               through various media and community programs.
             </p>
           </div>
@@ -163,7 +210,7 @@ export function SpiritualHeritage() {
             {[
               {
                 title: "Documentary Series",
-                description: "In-depth video documentaries exploring the history, practices, and living traditions of Ifá and Isese in the Caribbean diaspora.",
+                description: "In-depth video documentaries exploring the history, practices, and living traditions of Isese and Ifá in the Caribbean diaspora.",
                 status: "Coming Soon",
               },
               {

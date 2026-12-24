@@ -28,15 +28,15 @@ export function Header() {
             <div className="relative w-14 h-14 lg:w-20 lg:h-20">
               <Image
                 src="/images/logo.png"
-                alt="Ojú Imọ̀lẹ̀ Media Foundation Logo"
+                alt="Ojú Ìmọ́lẹ̀ Media Foundation Logo"
                 fill
                 className="object-contain"
                 priority
               />
             </div>
             <div className="hidden sm:block">
-              <p className="font-heading text-gold text-base lg:text-xl tracking-wider">
-                Ojú Imọ̀lẹ̀
+              <p className="wordmark text-gold text-xl lg:text-2xl leading-tight">
+                Ojú Ìmọ́lẹ̀
               </p>
               <p className="text-cream/50 text-[10px] lg:text-xs tracking-[0.2em] uppercase">
                 Media Foundation
