@@ -36,7 +36,7 @@ export function Footer() {
                 />
               </div>
               <div>
-                <span className="font-heading text-gold text-lg tracking-wider block">
+                <span className="wordmark text-gold text-xl block">
                   Ojú Ìmọ́lẹ̀
                 </span>
                 <span className="text-cream/50 text-xs tracking-widest uppercase">

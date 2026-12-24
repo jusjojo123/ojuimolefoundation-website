@@ -35,7 +35,7 @@ export function Header() {
               />
             </div>
             <div className="hidden sm:block">
-              <p className="font-heading text-gold text-base lg:text-xl tracking-wider">
+              <p className="wordmark text-gold text-xl lg:text-2xl leading-tight">
                 Ojú Ìmọ́lẹ̀
               </p>
               <p className="text-cream/50 text-[10px] lg:text-xs tracking-[0.2em] uppercase">

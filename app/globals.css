@@ -22,7 +22,7 @@
   --color-amber: #b8860b;
 
   --font-sans: "Cormorant Garamond", serif;
-  --font-heading: "Cinzel", serif;
+  --font-heading: "Cinzel", "Cormorant Garamond", serif;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -46,6 +46,13 @@
 }
 
 @layer utilities {
+  .wordmark {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

@@ -52,7 +52,7 @@ export async function Hero() {
         </div>
 
         {/* Foundation Name */}
-        <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-cream tracking-wider mb-3">
+        <h1 className="wordmark text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5rem] text-cream mb-3">
           <EditableText
             contentKey="hero.name"
             as="span"

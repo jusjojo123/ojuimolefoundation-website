@@ -12,7 +12,7 @@ function InteriorHeader() {
             <Image src="/images/logo.png" alt="Ojú Ìmọ́lẹ̀ Media Foundation Logo" fill className="object-contain" />
           </div>
           <div className="hidden sm:block">
-            <p className="font-heading text-gold text-base tracking-wider">Ojú Ìmọ́lẹ̀</p>
+            <p className="wordmark text-gold text-xl leading-tight">Ojú Ìmọ́lẹ̀</p>
             <p className="text-cream/50 text-[10px] tracking-[0.2em] uppercase">Media Foundation</p>
           </div>
         </Link>
