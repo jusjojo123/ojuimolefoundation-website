@@ -1,7 +1,6 @@
 import { requireSuperAdmin } from "@/lib/auth-helpers"
 import { listUsers } from "@/app/actions/users"
 import { listRecoveryLinks } from "@/app/actions/auth"
-import { isEmailConfigured } from "@/lib/email"
 import { UserManager } from "@/components/admin/user-manager"
 
 export const dynamic = "force-dynamic"
@@ -18,12 +17,7 @@ export default async function UsersPage() {
           Add Super Admins, Administrators and Editors, manage their permissions, and help them recover access.
         </p>
       </div>
-      <UserManager
-        users={users}
-        currentUserId={user.id}
-        recoveryLinks={recoveryLinks}
-        emailConfigured={isEmailConfigured()}
-      />
+      <UserManager users={users} currentUserId={user.id} recoveryLinks={recoveryLinks} />
     </div>
   )
 }

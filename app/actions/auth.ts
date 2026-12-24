@@ -5,6 +5,7 @@ import { db } from "@/lib/db"
 import { recoveryLink, user as userTable } from "@/lib/db/schema"
 import { getCurrentUser, requireSuperAdmin } from "@/lib/auth-helpers"
 import { logActivity } from "@/lib/activity"
+import { takeDeliveryOutcome } from "@/lib/email"
 import { and, desc, eq, gt, isNull } from "drizzle-orm"
 import { headers } from "next/headers"
 
@@ -113,7 +114,7 @@ export async function changePasswordAction(input: {
  */
 export async function generateRecoveryLinkAction(
   targetUserId: string,
-): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+): Promise<{ ok: true; url: string; emailed: boolean } | { ok: false; error: string }> {
   const current = await requireSuperAdmin()
   const [target] = await db
     .select({ id: userTable.id, name: userTable.name, email: userTable.email, isActive: userTable.isActive })
@@ -153,6 +154,8 @@ export async function generateRecoveryLinkAction(
 
   if (!url) return { ok: false, error: "Could not create a recovery link. Please try again." }
 
+  const emailed = takeDeliveryOutcome(url) ?? false
+
   await logActivity({
     user: current,
     action: "user.recovery_link",
@@ -161,7 +164,7 @@ export async function generateRecoveryLinkAction(
     summary: `${current.name} created a password recovery link for ${target.email}`,
   })
 
-  return { ok: true, url }
+  return { ok: true, url, emailed }
 }
 
 export type RecoveryLinkRow = {

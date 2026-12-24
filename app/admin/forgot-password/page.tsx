@@ -2,7 +2,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { getCurrentUser } from "@/lib/auth-helpers"
-import { isEmailConfigured } from "@/lib/email"
+import { getEmailStatus } from "@/lib/email"
 import { ForgotPasswordForm } from "@/components/admin/password-forms"
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export const metadata: Metadata = {
 export default async function ForgotPasswordPage() {
   const user = await getCurrentUser()
   if (user) redirect("/admin/dashboard")
+
+  const emailStatus = await getEmailStatus()
 
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-16 bg-background">
@@ -25,7 +27,7 @@ export default async function ForgotPasswordPage() {
           <p className="text-cream/50 text-sm">Account recovery for authorised administrators.</p>
         </div>
         <div className="bg-card border border-border rounded-lg p-8 glow-gold">
-          <ForgotPasswordForm emailConfigured={isEmailConfigured()} />
+          <ForgotPasswordForm emailStatus={emailStatus} />
         </div>
       </div>
     </main>

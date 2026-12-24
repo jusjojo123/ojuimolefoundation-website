@@ -5,11 +5,20 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
 import { requestPasswordResetAction, changePasswordAction } from "@/app/actions/auth"
+import type { EmailStatus } from "@/lib/email"
 
 const inputClass =
   "w-full rounded-md bg-background border border-border px-4 py-3 text-cream outline-none focus:border-gold/60 transition-colors"
 
-export function ForgotPasswordForm({ emailConfigured }: { emailConfigured: boolean }) {
+const SENT_HINT: Record<EmailStatus, string> = {
+  ready: " Please check the inbox for that address for a reset link (valid for one hour).",
+  pending_verification:
+    " Email delivery is still being set up, so if nothing arrives, ask a Super Admin to generate a recovery link from the Team & Roles page.",
+  not_configured:
+    " Email delivery is not configured yet, so ask a Super Admin to generate a recovery link from the Team & Roles page.",
+}
+
+export function ForgotPasswordForm({ emailStatus }: { emailStatus: EmailStatus }) {
   const [email, setEmail] = useState("")
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -33,9 +42,7 @@ export function ForgotPasswordForm({ emailConfigured }: { emailConfigured: boole
       <div className="flex flex-col gap-4">
         <p className="text-sm text-cream/80 leading-relaxed">
           If an administrator account exists for that email, a password reset has been started.
-          {emailConfigured
-            ? " Please check the inbox for that address for a reset link (valid for one hour)."
-            : " Email delivery is not configured yet, so ask a Super Admin to generate a recovery link from the Team & Roles page."}
+          {SENT_HINT[emailStatus]}
         </p>
         <Link href="/admin" className="text-sm text-gold hover:underline">
           ← Back to sign in

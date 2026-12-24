@@ -43,19 +43,17 @@ export function UserManager({
   users,
   currentUserId,
   recoveryLinks,
-  emailConfigured,
 }: {
   users: UserRow[]
   currentUserId: string
   recoveryLinks: RecoveryLinkRow[]
-  emailConfigured: boolean
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "editor" as Role })
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const [newLink, setNewLink] = useState<{ email: string; url: string } | null>(null)
+  const [newLink, setNewLink] = useState<{ email: string; url: string; emailed: boolean } | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
 
   async function handleCreate(e: React.FormEvent) {
@@ -82,7 +80,7 @@ export function UserManager({
         setError(res.error)
         return
       }
-      setNewLink({ email: u.email, url: res.url })
+      setNewLink({ email: u.email, url: res.url, emailed: res.emailed })
       router.refresh()
     })
   }
@@ -136,7 +134,9 @@ export function UserManager({
           <h2 className="font-heading text-lg text-gold">Password Recovery Link Ready</h2>
           <p className="text-sm text-cream/70">
             Send this one-time link to <strong>{newLink.email}</strong> through a trusted channel. It expires in one hour.
-            {emailConfigured ? " It has also been emailed to them." : " Email delivery is not configured, so sharing this link is the way they can reset their password."}
+            {newLink.emailed
+              ? " A copy has also been emailed to them."
+              : " The email could not be sent, so sharing this link is the way they can reset their password."}
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <input readOnly value={newLink.url} className={`${inputClass} text-xs`} onFocus={(e) => e.currentTarget.select()} aria-label="Recovery link" />
