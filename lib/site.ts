@@ -1,5 +1,5 @@
 export const SITE_URL = "https://www.ojuimolefoundation.org"
-export const SITE_NAME = "Ojú Imọ̀lẹ̀ Media Foundation"
+export const SITE_NAME = "Ojú Ìmọ́lẹ̀ Media Foundation"
 export const DEFAULT_OG_IMAGE = "/images/hero-sacred-flames.jpg"
 
 export function absoluteUrl(path: string): string {

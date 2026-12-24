@@ -17,46 +17,9 @@ export function SpiritualHeritage() {
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-8" />
           <p className="text-cream/70 text-lg max-w-3xl mx-auto leading-relaxed">
-            Ojú Imọ̀lẹ̀ Media Foundation honors and documents the sacred traditions of Ifá and Isese, 
+            Ojú Ìmọ́lẹ̀ Media Foundation honors and documents the sacred traditions of Isese and Ifá, 
             preserving ancestral wisdom for future generations through education, media, and community engagement.
           </p>
-        </div>
-
-        {/* About Ifá Section */}
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
-          <div className="order-2 lg:order-1">
-            <p className="text-gold/60 text-sm tracking-[0.2em] uppercase mb-3">The Sacred Tradition</p>
-            <h3 className="font-heading text-2xl md:text-3xl text-cream mb-6">
-              Understanding Ifá
-            </h3>
-            <div className="space-y-4 text-cream/70 leading-relaxed">
-              <p>
-                Ifá is an ancient system of divination and spiritual philosophy originating from the Yorùbá people. 
-                It encompasses a vast body of wisdom, poetry, and teachings known as Odù Ifá, which provides guidance 
-                on ethics, morality, history, and the nature of existence.
-              </p>
-              <p>
-                At its core, Ifá teaches the importance of developing good character (ìwà rere), living in harmony 
-                with nature, honoring ancestors, and maintaining balance between the spiritual and physical worlds. 
-                The tradition emphasizes personal responsibility, community welfare, and the pursuit of wisdom.
-              </p>
-              <p>
-                Through Ifá, practitioners seek guidance from Ọ̀rúnmìlà, the deity of wisdom and divination, 
-                to navigate life&apos;s challenges by aligning with their inner consciousness (orí) to fulfill their destiny (àyànmọ́).
-              </p>
-            </div>
-          </div>
-          <div className="order-1 lg:order-2">
-            <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-gold/20">
-              <Image
-                src="/images/ifa-divination-items.jpg"
-                alt="Sacred Ifá divination items including ikin palm nuts and ceremonial objects"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
-            </div>
-          </div>
         </div>
 
         {/* Isese Section */}
@@ -92,6 +55,43 @@ export function SpiritualHeritage() {
                 Isese practitioners gather for ceremonies, festivals, educational programs, and community celebrations that honor ancestral traditions, 
                 celebrate life passages, strengthen community bonds, and preserve sacred cultural knowledge through shared spiritual and cultural practices.
               </p>
+            </div>
+          </div>
+        </div>
+
+        {/* About Ifá Section */}
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
+          <div className="order-2 lg:order-1">
+            <p className="text-gold/60 text-sm tracking-[0.2em] uppercase mb-3">The Sacred Tradition</p>
+            <h3 className="font-heading text-2xl md:text-3xl text-cream mb-6">
+              Understanding Ifá
+            </h3>
+            <div className="space-y-4 text-cream/70 leading-relaxed">
+              <p>
+                Ifá is an ancient system of divination and spiritual philosophy originating from the Yorùbá people. 
+                It encompasses a vast body of wisdom, poetry, and teachings known as Odù Ifá, which provides guidance 
+                on ethics, morality, history, and the nature of existence.
+              </p>
+              <p>
+                At its core, Ifá teaches the importance of developing good character (ìwà rere), living in harmony 
+                with nature, honoring ancestors, and maintaining balance between the spiritual and physical worlds. 
+                The tradition emphasizes personal responsibility, community welfare, and the pursuit of wisdom.
+              </p>
+              <p>
+                Through Ifá, practitioners seek guidance from Ọ̀rúnmìlà, the deity of wisdom and divination, 
+                to navigate life&apos;s challenges by aligning with their inner consciousness (orí) to fulfill their destiny (àyànmọ́).
+              </p>
+            </div>
+          </div>
+          <div className="order-1 lg:order-2">
+            <div className="relative aspect-[4/3] rounded-lg overflow-hidden border border-gold/20">
+              <Image
+                src="/images/ifa-divination-items.jpg"
+                alt="Sacred Ifá divination items including ikin palm nuts and ceremonial objects"
+                fill
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
             </div>
           </div>
         </div>
@@ -154,7 +154,7 @@ export function SpiritualHeritage() {
               Educational Resources
             </h3>
             <p className="text-cream/60 max-w-2xl mx-auto">
-              We are committed to providing accessible education about Ifá and Isese traditions 
+              We are committed to providing accessible education about Isese and Ifá traditions 
               through various media and community programs.
             </p>
           </div>
@@ -163,7 +163,7 @@ export function SpiritualHeritage() {
             {[
               {
                 title: "Documentary Series",
-                description: "In-depth video documentaries exploring the history, practices, and living traditions of Ifá and Isese in the Caribbean diaspora.",
+                description: "In-depth video documentaries exploring the history, practices, and living traditions of Isese and Ifá in the Caribbean diaspora.",
                 status: "Coming Soon",
               },
               {

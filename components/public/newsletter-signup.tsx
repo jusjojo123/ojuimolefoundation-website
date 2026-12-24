@@ -21,7 +21,7 @@ export function NewsletterSignup() {
 
         {status === "success" ? (
           <p className="mt-6 text-gold" role="status">
-            Thank you for subscribing. Welcome to the Ojú Imọ̀lẹ̀ community.
+            Thank you for subscribing. Welcome to the Ojú Ìmọ́lẹ̀ community.
           </p>
         ) : (
           <form

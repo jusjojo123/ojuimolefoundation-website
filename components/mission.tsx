@@ -55,7 +55,7 @@ export async function Mission() {
                 as="p"
                 multiline
                 label="Mission paragraph 1"
-                value={resolve(c, "mission.missionP1", "Ojú Imọ̀lẹ̀ Media Foundation is committed to preserving cultural heritage, spiritual wisdom, oral traditions, and community stories through media, documentation, education, humanitarian outreach, and global cultural archiving.")}
+                value={resolve(c, "mission.missionP1", "Ojú Ìmọ́lẹ̀ Media Foundation is committed to preserving cultural heritage, spiritual wisdom, oral traditions, and community stories through media, documentation, education, humanitarian outreach, and global cultural archiving.")}
                 className="text-cream/80 text-base lg:text-lg leading-relaxed mb-4"
               />
               <EditableText

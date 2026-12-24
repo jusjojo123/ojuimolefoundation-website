@@ -63,7 +63,7 @@ export async function FutureVision() {
             value={resolve(
               c,
               "future.body",
-              "As we grow, Ojú Imọ̀lẹ̀ Media Foundation envisions expanding our reach to serve communities across the Caribbean and throughout the diaspora. Our future plans include establishing cultural centers, developing comprehensive educational curricula, and building a global network of cultural preservation advocates.",
+              "As we grow, Ojú Ìmọ́lẹ̀ Media Foundation envisions expanding our reach to serve communities across the Caribbean and throughout the diaspora. Our future plans include establishing cultural centers, developing comprehensive educational curricula, and building a global network of cultural preservation advocates.",
             )}
           />
         </div>

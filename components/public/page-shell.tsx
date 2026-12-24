@@ -9,10 +9,10 @@ function InteriorHeader() {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3">
           <div className="relative h-12 w-12">
-            <Image src="/images/logo.png" alt="Ojú Imọ̀lẹ̀ Media Foundation Logo" fill className="object-contain" />
+            <Image src="/images/logo.png" alt="Ojú Ìmọ́lẹ̀ Media Foundation Logo" fill className="object-contain" />
           </div>
           <div className="hidden sm:block">
-            <p className="font-heading text-gold text-base tracking-wider">Ojú Imọ̀lẹ̀</p>
+            <p className="font-heading text-gold text-base tracking-wider">Ojú Ìmọ́lẹ̀</p>
             <p className="text-cream/50 text-[10px] tracking-[0.2em] uppercase">Media Foundation</p>
           </div>
         </Link>

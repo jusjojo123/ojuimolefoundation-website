@@ -43,7 +43,7 @@ export async function Hero() {
           >
             <Image
               src={logo || "/placeholder.svg"}
-              alt="Ojú Imọ̀lẹ̀ Media Foundation"
+              alt="Ojú Ìmọ́lẹ̀ Media Foundation"
               fill
               className="object-contain drop-shadow-[0_0_40px_rgba(201,162,39,0.3)]"
               priority
@@ -57,7 +57,7 @@ export async function Hero() {
             contentKey="hero.name"
             as="span"
             label="Foundation name"
-            value={resolve(c, "hero.name", "Ojú Imọ̀lẹ̀")}
+            value={resolve(c, "hero.name", "Ojú Ìmọ́lẹ̀")}
             className="bg-gradient-to-r from-gold via-gold-light to-gold bg-clip-text text-transparent"
           />
         </h1>

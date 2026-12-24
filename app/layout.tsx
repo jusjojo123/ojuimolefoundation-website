@@ -22,11 +22,11 @@ const siteUrl = "https://www.ojuimolefoundation.org";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Ojú Imọ̀lẹ̀ Media Foundation | Eye of Light",
+  title: "Ojú Ìmọ́lẹ̀ Media Foundation | Eye of Light",
   description:
-    "Ojú Imọ̀lẹ̀ Media Foundation preserves cultural heritage, documents sacred traditions, empowers communities, and inspires future generations through media, education, and cultural preservation. Based in Trinidad and Tobago, West Indies.",
+    "Ojú Ìmọ́lẹ̀ Media Foundation preserves cultural heritage, documents sacred traditions, empowers communities, and inspires future generations through media, education, and cultural preservation. Based in Trinidad and Tobago, West Indies.",
   keywords: [
-    "Ojú Imọ̀lẹ̀",
+    "Ojú Ìmọ́lẹ̀",
     "Eye of Light",
     "cultural heritage",
     "media foundation",
@@ -34,18 +34,18 @@ export const metadata: Metadata = {
     "sacred traditions",
     "cultural preservation",
   ],
-  authors: [{ name: "Ojú Imọ̀lẹ̀ Media Foundation" }],
-  creator: "Ojú Imọ̀lẹ̀ Media Foundation",
-  publisher: "Ojú Imọ̀lẹ̀ Media Foundation",
+  authors: [{ name: "Ojú Ìmọ́lẹ̀ Media Foundation" }],
+  creator: "Ojú Ìmọ́lẹ̀ Media Foundation",
+  publisher: "Ojú Ìmọ́lẹ̀ Media Foundation",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Ojú Imọ̀lẹ̀ Media Foundation | Eye of Light",
+    title: "Ojú Ìmọ́lẹ̀ Media Foundation | Eye of Light",
     description:
       "Preserving cultural heritage and sacred traditions through media, education, and cultural preservation.",
     url: siteUrl,
-    siteName: "Ojú Imọ̀lẹ̀ Media Foundation",
+    siteName: "Ojú Ìmọ́lẹ̀ Media Foundation",
     type: "website",
     locale: "en_TT",
     images: [
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
         url: "/images/hero-sacred-flames.jpg",
         width: 1200,
         height: 630,
-        alt: "Ojú Imọ̀lẹ̀ Media Foundation | Eye of Light",
+        alt: "Ojú Ìmọ́lẹ̀ Media Foundation | Eye of Light",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ojú Imọ̀lẹ̀ Media Foundation | Eye of Light",
+    title: "Ojú Ìmọ́lẹ̀ Media Foundation | Eye of Light",
     description:
       "Preserving cultural heritage and sacred traditions through media, education, and cultural preservation.",
     images: ["/images/hero-sacred-flames.jpg"],
@@ -84,13 +84,13 @@ export const metadata: Metadata = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "NGO",
-  name: "Ojú Imọ̀lẹ̀ Media Foundation",
+  name: "Ojú Ìmọ́lẹ̀ Media Foundation",
   alternateName: "Eye of Light",
   url: siteUrl,
   logo: `${siteUrl}/images/logo.png`,
   image: `${siteUrl}/images/hero-sacred-flames.jpg`,
   description:
-    "Ojú Imọ̀lẹ̀ Media Foundation preserves cultural heritage, documents sacred traditions, empowers communities, and inspires future generations through media, education, and cultural preservation.",
+    "Ojú Ìmọ́lẹ̀ Media Foundation preserves cultural heritage, documents sacred traditions, empowers communities, and inspires future generations through media, education, and cultural preservation.",
   email: "ojuimolefoundation@gmail.com",
   telephone: "+1-868-254-2540",
   foundingDate: "2025",

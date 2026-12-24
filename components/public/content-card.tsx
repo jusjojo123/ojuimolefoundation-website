@@ -31,7 +31,7 @@ export function ContentCard({ item }: { item: Content }) {
           />
         ) : (
           <div className="flex h-full items-center justify-center text-gold/20 font-heading text-2xl">
-            Ojú Imọ̀lẹ̀
+            Ojú Ìmọ́lẹ̀
           </div>
         )}
       </div>

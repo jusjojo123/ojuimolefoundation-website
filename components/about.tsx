@@ -68,7 +68,7 @@ export async function About() {
               value={resolve(
                 c,
                 "about.p1",
-                "Ojú Imọ̀lẹ̀ Media Foundation is a Trinidad and Tobago based nonprofit cultural media foundation with an international vision rooted in Isese traditions, cultural preservation, media storytelling, education, youth empowerment, humanitarian outreach, and spiritual heritage documentation.",
+                "Ojú Ìmọ́lẹ̀ Media Foundation is a Trinidad and Tobago based nonprofit cultural media foundation with an international vision rooted in Isese traditions, cultural preservation, media storytelling, education, youth empowerment, humanitarian outreach, and spiritual heritage documentation.",
               )}
               className="text-cream/80 text-lg lg:text-xl leading-relaxed"
             />
