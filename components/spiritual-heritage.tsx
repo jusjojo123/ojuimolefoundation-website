@@ -96,6 +96,50 @@ export function SpiritualHeritage() {
           </div>
         </div>
 
+        {/* Orisa Tradition of Trinidad and Tobago */}
+        <div className="mb-20">
+          <div className="bg-card/30 border border-gold/10 rounded-lg p-8 lg:p-12">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-10">
+                <h3 className="font-heading text-2xl md:text-3xl text-cream mb-4 text-balance">
+                  The Orisa Tradition of Trinidad and Tobago
+                </h3>
+                <div className="w-16 h-px bg-gold/30 mx-auto" />
+              </div>
+              <div className="space-y-4 text-cream/70 leading-relaxed">
+                <p>
+                  Rooted in African spirituality, particularly Yoruba traditions, the Orisa tradition of
+                  Trinidad and Tobago embodies the resilience, devotion and ancestral wisdom of our forebears.
+                </p>
+                <p>
+                  Through spiritual yards, Orisa feasts, sacred drumming, traditional chants, ceremonial
+                  dances, ancestral reverence and communal worship, our ancestors preserved and developed a
+                  distinctive spiritual and cultural heritage that continues to be practised across generations.
+                </p>
+                <p>
+                  Although the Orisa tradition of Trinidad and Tobago and Yoruba Isese share ancestral roots
+                  and certain spiritual similarities, they are distinct traditions with their own ritual
+                  systems, ceremonial practices and methods of worship. The veneration of Ifa, Idafa (Ifa
+                  divination) and Ebo Riru (prescribed ritual sacrifice) are practices associated with Yoruba
+                  Isese and do not form part of the traditional Orisa system of worship in Trinidad and Tobago.
+                </p>
+                <p>
+                  Oju Imole Media Foundation is committed to honouring, documenting and preserving this living
+                  tradition, recognising the invaluable contributions of our ancestors, elders and spiritual
+                  communities.
+                </p>
+                <p>
+                  Through education, interviews, cultural exchange and historical documentation, we seek to
+                  foster mutual understanding while respecting the distinct identity, integrity and practices
+                  of both traditions. Our purpose is to build upon and add to the foundation our ancestors
+                  left us, not to take away from, diminish or replace what they established, ensuring that
+                  their legacy is preserved for future generations.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Core Teachings */}
         <div className="mb-20">
           <div className="text-center mb-12">
